@@ -264,8 +264,9 @@ function renderEssayQuestion(q) {
 
 function renderMatchingQuestion(q) {
   choices.className = "answer-panel";
+  const shuffledOptions = shuffleItems(uniqueItems(q.options || []));
 
-  q.prompts.forEach((prompt, index) => {
+  (q.prompts || []).forEach((prompt, index) => {
     const row = document.createElement("div");
     row.className = "match-row";
 
@@ -276,7 +277,7 @@ function renderMatchingQuestion(q) {
     select.dataset.promptIndex = index;
     select.innerHTML = `<option value="">Choose match</option>`;
 
-    q.options.forEach((option) => {
+    shuffledOptions.forEach((option) => {
       const optionEl = document.createElement("option");
       optionEl.value = option;
       optionEl.textContent = option;
@@ -308,7 +309,7 @@ function renderDragDropQuestion(q) {
   const itemBank = document.createElement("div");
   itemBank.className = "drag-bank";
 
-  q.items.forEach((item) => {
+  shuffleItems(q.items || []).forEach((item) => {
     const itemEl = document.createElement("button");
     itemEl.type = "button";
     itemEl.className = "drag-item";
@@ -327,7 +328,7 @@ function renderDragDropQuestion(q) {
   const targetGrid = document.createElement("div");
   targetGrid.className = "drop-targets";
 
-  q.targets.forEach((target) => {
+  (q.targets || []).forEach((target) => {
     const targetEl = document.createElement("div");
     targetEl.className = "drop-target";
     targetEl.dataset.dropTarget = target;
@@ -362,6 +363,21 @@ function renderDragDropQuestion(q) {
   });
 
   choices.appendChild(button);
+}
+
+function uniqueItems(items) {
+  return [...new Set(items.map((item) => String(item)).filter(Boolean))];
+}
+
+function shuffleItems(items) {
+  const shuffled = [...items];
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  }
+
+  return shuffled;
 }
 
 function renderHotspotQuestion(q) {

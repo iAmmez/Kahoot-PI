@@ -2,6 +2,32 @@
   "title": "Newton law",
   "questions": [
     {
+      "type": "multiple-choice",
+      "question": "What is the value of \\( F \\) if \\( m = 2\\,kg \\) and \\( a = 3\\,m/s^2 \\)?",
+      "timeLimit": 30,
+      "points": 1,
+      "explanation": "\\( F = ma = 2 \\times 3 = 6\\,N \\)",
+      "choices": [
+        "\\( 3\\,N \\)",
+        "\\( 5\\,N \\)",
+        "\\( 6\\,N \\)",
+        "\\( 9\\,N \\)"
+      ],
+      "correctAnswer": 2
+    },
+    {
+      "type": "true-false",
+      "question": "True",
+      "timeLimit": 30,
+      "points": 1,
+      "explanation": "True",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "correctAnswer": true
+    },
+    {
       "type": "fill-in-the-blank",
       "question": "______ คือ หน่วยของพลังงาน",
       "timeLimit": 30,
@@ -18,17 +44,6 @@
       "placeholder": "Type your answer"
     },
     {
-      "type": "computational",
-      "question": "1+1=?",
-      "timeLimit": 30,
-      "points": 1,
-      "figureUrl": "/figures/cat.jpg",
-      "explanation": "2",
-      "answer": "2",
-      "tolerance": 0,
-      "placeholder": "Type your answer"
-    },
-    {
       "type": "true-false",
       "question": "\\(F=ma\\) คือ กฎของนิวตัน",
       "timeLimit": 30,
@@ -40,6 +55,85 @@
         "False"
       ],
       "correctAnswer": true
+    },
+    {
+      "type": "short-answer",
+      "question": "Give one type of forces",
+      "timeLimit": 30,
+      "points": 1,
+      "gradingMode": "accepted",
+      "answers": [
+        "น้ำหนัก",
+        "สปริง",
+        "แรงตึง"
+      ],
+      "placeholder": "Type your answer"
+    },
+    {
+      "type": "matching",
+      "question": "จับคู่",
+      "timeLimit": 30,
+      "points": 1,
+      "pairs": [
+        {
+          "prompt": "a",
+          "match": "A"
+        },
+        {
+          "prompt": "b",
+          "match": "B"
+        },
+        {
+          "prompt": "aa",
+          "match": "A"
+        }
+      ],
+      "options": [
+        "A",
+        "B",
+        "A"
+      ]
+    },
+    {
+      "type": "drag-and-drop",
+      "question": "ลาก วาง",
+      "timeLimit": 30,
+      "points": 1,
+      "figureUrl": "/figures/cat.jpg",
+      "explanation": "xxxx",
+      "items": [
+        "a",
+        "aa",
+        "b"
+      ],
+      "targets": [
+        "A",
+        "B"
+      ],
+      "correctPlacements": {
+        "a": "A",
+        "aa": "A",
+        "b": "B"
+      }
+    },
+    {
+      "type": "computational",
+      "question": "1+1=?",
+      "timeLimit": 30,
+      "points": 1,
+      "figureUrl": "/figures/cat.jpg",
+      "explanation": "2",
+      "answer": "2",
+      "tolerance": 0,
+      "placeholder": "Type your answer"
+    },
+    {
+      "type": "essay",
+      "question": "?",
+      "timeLimit": 60,
+      "points": 0,
+      "figureUrl": "/figures/cat.jpg",
+      "placeholder": "Write your answer"
     }
   ]
 }

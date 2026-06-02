@@ -33,6 +33,7 @@ const answerCount = document.getElementById("answerCount");
 const quizLogSection = document.getElementById("quizLogSection");
 const exportLogBtn = document.getElementById("exportLogBtn");
 const quizLogTable = document.getElementById("quizLogTable");
+const studentConnectionCount = document.getElementById("studentConnectionCount");
 const studentDashboard = document.getElementById("studentDashboard");
 const teacherBottomBar = document.getElementById("teacherBottomBar");
 const bottomBarToggleBtn = document.getElementById("bottomBarToggleBtn");
@@ -387,6 +388,8 @@ function renderQuestionPreview() {
 
 function updateStudentDashboard(players) {
   studentDashboard.innerHTML = "";
+  const connectedCount = players.filter((player) => player.connected).length;
+  studentConnectionCount.textContent = `Connected: ${connectedCount} / ${players.length}`;
 
   players.forEach((player) => {
     const tr = document.createElement("tr");
@@ -487,11 +490,19 @@ function renderTeacherQuestionDetails(q) {
   }
 
   if (q.type === "matching") {
-    return `<p class="muted">Students will complete a matching task. Matches are hidden until reveal.</p>`;
+    return `
+      <p class="muted">Students will match prompts to options. Correct matches are hidden until reveal.</p>
+      ${renderPreviewList("Prompts", q.prompts || [])}
+      ${renderPreviewList("Options", q.options || [])}
+    `;
   }
 
   if (q.type === "drag-and-drop") {
-    return `<p class="muted">Students will place items into targets. Placements are hidden until reveal.</p>`;
+    return `
+      <p class="muted">Students will place items into targets. Correct placements are hidden until reveal.</p>
+      ${renderPreviewList("Items", q.items || [])}
+      ${renderPreviewList("Targets", q.targets || [])}
+    `;
   }
 
   if (q.type === "hotspot") {
@@ -499,6 +510,19 @@ function renderTeacherQuestionDetails(q) {
   }
 
   return `<p class="muted">Students will submit an answer.</p>`;
+}
+
+function renderPreviewList(title, items) {
+  if (!items.length) return "";
+
+  return `
+    <div class="answer-preview-list">
+      <h4>${escapeHtml(title)}</h4>
+      <ul>
+        ${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+      </ul>
+    </div>
+  `;
 }
 
 function renderQuestionFigure(q) {
