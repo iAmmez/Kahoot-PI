@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kahoot Pi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="home-container">
+    <h1>Kahoot Pi</h1>
+    <p>Enter your name to join the game your teacher created.</p>
+
+    <form class="card join-card" action="player.html" method="get">
+      <label for="nameInput">Your Name</label>
+      <input id="nameInput" name="name" type="text" placeholder="Enter your name" required />
+
+      <button class="button primary" type="submit">Join Game</button>
+    </form>
+
+    <section class="teacher-access" aria-label="Teacher access">
+      <button id="teacherAccessBtn" class="teacher-link" type="button">Teacher access</button>
+
+      <form id="teacherPasswordForm" class="teacher-password hidden">
+        <label for="teacherPassword">Password</label>
+        <input id="teacherPassword" type="password" autocomplete="current-password" />
+        <button class="button secondary" type="submit">Enter</button>
+        <p id="teacherMessage" class="message"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const teacherAccessBtn = document.getElementById("teacherAccessBtn");
+    const teacherPasswordForm = document.getElementById("teacherPasswordForm");
+    const teacherPassword = document.getElementById("teacherPassword");
+    const teacherMessage = document.getElementById("teacherMessage");
+
+    teacherAccessBtn.addEventListener("click", () => {
+      teacherPasswordForm.classList.toggle("hidden");
+      teacherMessage.textContent = "";
+
+      if (!teacherPasswordForm.classList.contains("hidden")) {
+        teacherPassword.focus();
+      }
+    });
+
+    teacherPasswordForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (teacherPassword.value === "teacher") {
+        sessionStorage.setItem("teacherAuthenticated", "true");
+        window.location.href = "teacher.html";
+        return;
+      }
+
+      teacherMessage.textContent = "Incorrect password.";
+      teacherPassword.value = "";
+      teacherPassword.focus();
+    });
+  </script>
+</body>
+</html>

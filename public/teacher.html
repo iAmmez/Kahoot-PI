@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher - Kahoot Pi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>
+    if (sessionStorage.getItem("teacherAuthenticated") !== "true") {
+      const password = window.prompt("Teacher password");
+
+      if (password === "teacher") {
+        sessionStorage.setItem("teacherAuthenticated", "true");
+      } else {
+        window.location.href = "index.html";
+      }
+    }
+  </script>
+
+  <main class="container">
+    <h1>Teacher Control</h1>
+
+    <section class="card">
+      <label for="quizSetSelect">Question Set</label>
+      <select id="quizSetSelect">
+        <option value="">Loading question sets...</option>
+      </select>
+
+      <button id="createRoomBtn" class="button primary">Create Room</button>
+      <p id="createRoomMessage" class="message"></p>
+
+      <div id="roomInfo" class="hidden">
+        <h2>Game Created</h2>
+        <p id="quizInfo"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Players</h2>
+      <ul id="playerList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Question</h2>
+      <div id="questionArea">
+        <p>No question started yet.</p>
+      </div>
+
+      <div class="control-buttons">
+        <button id="nextQuestionBtn" class="button primary" disabled>Start Next Question</button>
+        <button id="revealAnswerBtn" class="button warning" disabled>Reveal Answer</button>
+      </div>
+
+      <p id="answerCount"></p>
+    </section>
+
+    <section class="card">
+      <h2>Scoreboard</h2>
+      <ol id="scoreboard"></ol>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

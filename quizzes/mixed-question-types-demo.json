@@ -1,0 +1,92 @@
+{
+  "title": "Mixed Question Types Demo",
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple-choice",
+      "question": "Which quantity is measured in newtons?",
+      "choices": ["Energy", "Force", "Power", "Pressure"],
+      "correctAnswer": 1,
+      "timeLimit": 30,
+      "explanation": "Force is measured in newtons."
+    },
+    {
+      "id": 2,
+      "type": "true-false",
+      "question": "Acceleration can be non-zero when velocity is zero.",
+      "correctAnswer": true,
+      "timeLimit": 30,
+      "explanation": "At the highest point of vertical motion, velocity is zero but acceleration is downward."
+    },
+    {
+      "id": 3,
+      "type": "fill-in-the-blank",
+      "question": "The SI unit of energy is the ____.",
+      "answers": ["joule", "J"],
+      "timeLimit": 30,
+      "explanation": "Energy is measured in joules."
+    },
+    {
+      "id": 4,
+      "type": "short-answer",
+      "question": "Name the quantity represented by the area under a velocity-time graph.",
+      "answers": ["displacement"],
+      "timeLimit": 45,
+      "explanation": "The area under a velocity-time graph gives displacement."
+    },
+    {
+      "id": 5,
+      "type": "essay",
+      "question": "Explain why an object can have zero velocity and non-zero acceleration.",
+      "timeLimit": 120,
+      "explanation": "Essay questions are collected but not automatically scored."
+    },
+    {
+      "id": 6,
+      "type": "computational",
+      "question": "A 2 kg object accelerates at 3 m/s^2. What is the net force in newtons?",
+      "answer": 6,
+      "tolerance": 0.1,
+      "timeLimit": 60,
+      "explanation": "Using F = ma, F = 2 x 3 = 6 N."
+    },
+    {
+      "id": 7,
+      "type": "matching",
+      "question": "Match each graph feature with its meaning.",
+      "pairs": [
+        { "prompt": "Slope of velocity-time graph", "match": "Acceleration" },
+        { "prompt": "Area under velocity-time graph", "match": "Displacement" },
+        { "prompt": "Slope of position-time graph", "match": "Velocity" }
+      ],
+      "timeLimit": 60,
+      "explanation": "Graph slopes and areas connect motion variables."
+    },
+    {
+      "id": 8,
+      "type": "drag-and-drop",
+      "question": "Place each quantity into the correct category.",
+      "items": ["Displacement", "Velocity", "Acceleration"],
+      "targets": ["Vector", "Scalar"],
+      "correctPlacements": {
+        "Displacement": "Vector",
+        "Velocity": "Vector",
+        "Acceleration": "Vector"
+      },
+      "timeLimit": 60,
+      "explanation": "These motion quantities include direction, so they are vectors."
+    },
+    {
+      "id": 9,
+      "type": "hotspot",
+      "question": "Select the point where vertical velocity is zero.",
+      "hotspots": [
+        { "id": "launch", "label": "Launch point" },
+        { "id": "top", "label": "Highest point", "correct": true },
+        { "id": "landing", "label": "Landing point" }
+      ],
+      "timeLimit": 30,
+      "explanation": "At the highest point, vertical velocity is momentarily zero."
+    }
+  ]
+}
