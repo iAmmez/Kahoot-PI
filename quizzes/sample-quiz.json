@@ -11,6 +11,7 @@
         "Only if force is zero"
       ],
       "correctAnswer": 1,
+      "points": 80,
       "timeLimit": 30,
       "explanation": "Velocity can be zero at an instant while acceleration is not zero. For example, at the highest point of vertical motion, velocity is zero but acceleration is still downward."
     },
@@ -24,6 +25,8 @@
         "Momentum"
       ],
       "correctAnswer": 1,
+      "points": 120,
+      "figureUrl": "figures/motion-graph.svg",
       "timeLimit": 30,
       "explanation": "The area under a velocity-time graph represents displacement."
     },
@@ -37,6 +40,7 @@
         "Its mass becomes zero"
       ],
       "correctAnswer": 1,
+      "points": 100,
       "timeLimit": 30,
       "explanation": "According to Newton's second law, if the net force is zero, acceleration is zero. Therefore, the velocity remains constant."
     }

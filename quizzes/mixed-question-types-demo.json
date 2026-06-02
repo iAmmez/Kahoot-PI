@@ -7,6 +7,7 @@
       "question": "Which quantity is measured in newtons?",
       "choices": ["Energy", "Force", "Power", "Pressure"],
       "correctAnswer": 1,
+      "points": 50,
       "timeLimit": 30,
       "explanation": "Force is measured in newtons."
     },
@@ -15,6 +16,7 @@
       "type": "true-false",
       "question": "Acceleration can be non-zero when velocity is zero.",
       "correctAnswer": true,
+      "points": 60,
       "timeLimit": 30,
       "explanation": "At the highest point of vertical motion, velocity is zero but acceleration is downward."
     },
@@ -23,6 +25,8 @@
       "type": "fill-in-the-blank",
       "question": "The SI unit of energy is the ____.",
       "answers": ["joule", "J"],
+      "points": 70,
+      "figureUrl": "figures/energy-unit.svg",
       "timeLimit": 30,
       "explanation": "Energy is measured in joules."
     },
@@ -31,6 +35,8 @@
       "type": "short-answer",
       "question": "Name the quantity represented by the area under a velocity-time graph.",
       "answers": ["displacement"],
+      "points": 80,
+      "figureUrl": "figures/motion-graph.svg",
       "timeLimit": 45,
       "explanation": "The area under a velocity-time graph gives displacement."
     },
@@ -38,6 +44,7 @@
       "id": 5,
       "type": "essay",
       "question": "Explain why an object can have zero velocity and non-zero acceleration.",
+      "points": 120,
       "timeLimit": 120,
       "explanation": "Essay questions are collected but not automatically scored."
     },
@@ -47,6 +54,8 @@
       "question": "A 2 kg object accelerates at 3 m/s^2. What is the net force in newtons?",
       "answer": 6,
       "tolerance": 0.1,
+      "points": 100,
+      "figureUrl": "figures/force-diagram.svg",
       "timeLimit": 60,
       "explanation": "Using F = ma, F = 2 x 3 = 6 N."
     },
@@ -59,6 +68,7 @@
         { "prompt": "Area under velocity-time graph", "match": "Displacement" },
         { "prompt": "Slope of position-time graph", "match": "Velocity" }
       ],
+      "points": 90,
       "timeLimit": 60,
       "explanation": "Graph slopes and areas connect motion variables."
     },
@@ -73,6 +83,7 @@
         "Velocity": "Vector",
         "Acceleration": "Vector"
       },
+      "points": 110,
       "timeLimit": 60,
       "explanation": "These motion quantities include direction, so they are vectors."
     },
@@ -85,6 +96,7 @@
         { "id": "top", "label": "Highest point", "correct": true },
         { "id": "landing", "label": "Landing point" }
       ],
+      "points": 75,
       "timeLimit": 30,
       "explanation": "At the highest point, vertical velocity is momentarily zero."
     }

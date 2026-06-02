@@ -1,0 +1,45 @@
+{
+  "title": "Newton law",
+  "questions": [
+    {
+      "type": "fill-in-the-blank",
+      "question": "______ คือ หน่วยของพลังงาน",
+      "timeLimit": 30,
+      "points": 1,
+      "gradingMode": "accepted",
+      "answers": [
+        "จูล",
+        "นิวตัน.เมตร",
+        "N.m",
+        "J",
+        "Joule",
+        "joule"
+      ],
+      "placeholder": "Type your answer"
+    },
+    {
+      "type": "computational",
+      "question": "1+1=?",
+      "timeLimit": 30,
+      "points": 1,
+      "figureUrl": "/figures/cat.jpg",
+      "explanation": "2",
+      "answer": "2",
+      "tolerance": 0,
+      "placeholder": "Type your answer"
+    },
+    {
+      "type": "true-false",
+      "question": "\\(F=ma\\) คือ กฎของนิวตัน",
+      "timeLimit": 30,
+      "points": 1,
+      "figureUrl": "/figures/cat.jpg",
+      "explanation": "True",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "correctAnswer": true
+    }
+  ]
+}

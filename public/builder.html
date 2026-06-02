@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Question Builder - Kahoot Pi Physics Lab</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"], ["$", "$"]],
+        displayMath: [["\\[", "\\]"], ["$$", "$$"]]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <script>
+    const cameFromTeacher = document.referrer && new URL(document.referrer).pathname.endsWith("/teacher.html");
+
+    if (sessionStorage.getItem("teacherBuilderAllowed") !== "true" || !cameFromTeacher) {
+      window.location.replace("index.html");
+    } else {
+      sessionStorage.removeItem("teacherBuilderAllowed");
+    }
+  </script>
+
+  <main class="container builder-container">
+    <div class="section-heading-row">
+      <div>
+        <p class="eyebrow">🧩 Question Builder</p>
+        <h1>Build Physics Quiz</h1>
+      </div>
+      <button id="backToTeacherBtn" class="button secondary" type="button">← Teacher Console</button>
+    </div>
+
+    <section class="card builder-toolbar">
+      <label for="quizTitleInput">Quiz Title</label>
+      <input id="quizTitleInput" type="text" placeholder="e.g. Forces and Motion" />
+
+      <label for="quizIdInput">File Name</label>
+      <input id="quizIdInput" type="text" placeholder="forces-and-motion" />
+      <p class="muted compact-help">Symbols are allowed while typing. The saved JSON file name will be cleaned automatically.</p>
+
+      <label for="existingQuizSelect">Load Existing Quiz</label>
+      <select id="existingQuizSelect">
+        <option value="">Loading quizzes...</option>
+      </select>
+
+      <div class="control-buttons">
+        <button id="loadQuizBtn" class="button secondary" type="button">📂 Load</button>
+        <button id="deleteQuizBtn" class="button danger" type="button">🗑️ Delete</button>
+        <button id="newQuizBtn" class="button" type="button">✨ New</button>
+        <button id="saveQuizBtn" class="button primary" type="button">💾 Save Quiz</button>
+      </div>
+      <p id="builderMessage" class="message"></p>
+    </section>
+
+    <div class="builder-shell">
+      <aside class="builder-sidebar">
+        <div class="section-heading-row">
+          <h2>Questions</h2>
+          <button id="addQuestionBtn" class="button primary" type="button">＋ Add</button>
+        </div>
+        <div id="questionList" class="question-list"></div>
+      </aside>
+
+      <section class="builder-main">
+        <article class="card">
+          <div class="section-heading-row">
+            <h2 id="editorTitle">Question 1</h2>
+            <div class="control-buttons">
+              <button id="moveQuestionUpBtn" class="button" type="button">↑ Move</button>
+              <button id="moveQuestionDownBtn" class="button" type="button">↓ Move</button>
+              <button id="duplicateQuestionBtn" class="button secondary" type="button">Duplicate</button>
+              <button id="deleteQuestionBtn" class="button danger" type="button">Delete</button>
+            </div>
+          </div>
+
+          <label for="questionTypeSelect">Question Type</label>
+          <select id="questionTypeSelect">
+            <option value="multiple-choice">Multiple choice</option>
+            <option value="true-false">True / false</option>
+            <option value="fill-in-the-blank">Fill in the blank</option>
+            <option value="short-answer">Short answer</option>
+            <option value="matching">Matching</option>
+            <option value="drag-and-drop">Drag and drop</option>
+            <option value="computational">Computational</option>
+            <option value="essay">Essay</option>
+          </select>
+
+          <label for="questionTextInput">Question Text</label>
+          <textarea id="questionTextInput" rows="3" placeholder="Use LaTeX like \\( F = ma \\)"></textarea>
+
+          <div class="builder-grid">
+            <div>
+              <label for="pointsInput">Points</label>
+              <input id="pointsInput" type="number" min="0" value="1" />
+            </div>
+            <div>
+              <label for="timeLimitInput">Time Limit</label>
+              <input id="timeLimitInput" type="number" min="1" value="30" />
+            </div>
+          </div>
+
+          <label for="figureUrlInput">Figure URL</label>
+          <input id="figureUrlInput" type="text" placeholder="/figures/force-diagram.svg" />
+
+          <div id="typeSpecificFields"></div>
+
+          <label for="explanationInput">Explanation</label>
+          <textarea id="explanationInput" rows="2" placeholder="Optional explanation shown after reveal"></textarea>
+        </article>
+
+        <article class="card">
+          <h2>👀 Student Preview</h2>
+          <div id="questionPreview" class="question-preview"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="builder.js"></script>
+</body>
+</html>

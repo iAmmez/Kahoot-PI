@@ -1,22 +1,37 @@
 const socket = io();
+const { cssEscape, formatTime, typesetMath } = window.AppUtils;
 
 let hasAnswered = false;
 let currentQuestion = null;
+let submissionCount = 0;
+let joinedName = "";
+let localTimerId = null;
+let localRemainingTime = 0;
+let localTimerPaused = false;
 
 const joinSection = document.getElementById("joinSection");
 const gameSection = document.getElementById("gameSection");
 const scoreSection = document.getElementById("scoreSection");
+const studentPageEyebrow = document.getElementById("studentPageEyebrow");
+const studentPageTitle = document.getElementById("studentPageTitle");
 
 const nameInput = document.getElementById("nameInput");
 const joinBtn = document.getElementById("joinBtn");
 const joinMessage = document.getElementById("joinMessage");
 
 const questionNumber = document.getElementById("questionNumber");
+const timeRemaining = document.getElementById("timeRemaining");
+const questionPoints = document.getElementById("questionPoints");
+const ownScoreDisplay = document.getElementById("ownScoreDisplay");
+const pauseNotice = document.getElementById("pauseNotice");
+const answerIndicator = document.getElementById("answerIndicator");
 const questionText = document.getElementById("questionText");
+const questionFigure = document.getElementById("questionFigure");
 const choices = document.getElementById("choices");
 const answerStatus = document.getElementById("answerStatus");
 const explanation = document.getElementById("explanation");
 const scoreboard = document.getElementById("scoreboard");
+const studentHomeBtn = document.getElementById("studentHomeBtn");
 
 function joinRoom() {
   const name = nameInput.value.trim();
@@ -30,6 +45,18 @@ function joinRoom() {
 
 joinBtn.addEventListener("click", joinRoom);
 
+studentHomeBtn.addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+socket.on("connect", () => {
+  if (joinedName) {
+    socket.emit("player:join-room", {
+      name: joinedName
+    });
+  }
+});
+
 const params = new URLSearchParams(window.location.search);
 const nameParam = params.get("name");
 
@@ -42,10 +69,22 @@ if (nameInput.value.trim()) {
 }
 
 socket.on("player:joined", ({ name }) => {
+  joinedName = name;
+  document.body.classList.add("student-game-active");
+  studentPageEyebrow.classList.add("hidden");
+  studentPageTitle.classList.add("hidden");
   joinSection.classList.add("hidden");
   gameSection.classList.remove("hidden");
 
   questionText.textContent = `Welcome, ${name}. Waiting for teacher to start...`;
+  questionNumber.textContent = "";
+  timeRemaining.textContent = "Time: --";
+  questionPoints.textContent = "Points: --";
+  questionFigure.innerHTML = "";
+  questionFigure.classList.add("hidden");
+  pauseNotice.classList.add("hidden");
+  answerIndicator.classList.add("hidden");
+  typesetMath(gameSection);
 });
 
 socket.on("player:join-error", (message) => {
@@ -58,16 +97,73 @@ socket.on("player:answer-error", (message) => {
 
 socket.on("quiz:new-question", (q) => {
   hasAnswered = false;
+  submissionCount = 0;
   currentQuestion = q;
+  gameSection.classList.toggle("choice-question-active", ["multiple-choice", "true-false"].includes(q.type));
 
   questionNumber.textContent = `Question ${q.number} / ${q.total}`;
+  questionPoints.textContent = `Points: ${q.points ?? 1}`;
   questionText.textContent = q.question;
+  renderQuestionFigure(q);
   answerStatus.textContent = "";
   explanation.textContent = "";
+  pauseNotice.classList.add("hidden");
+  answerIndicator.classList.add("hidden");
+  showQuestionContent();
   choices.innerHTML = "";
   choices.className = "choices";
+  scoreSection.classList.add("hidden");
 
   renderQuestion(q);
+  typesetMath(gameSection);
+  startLocalTimer(q.timeLimit, false);
+});
+
+socket.on("quiz:timer", ({ remainingTime, isPaused }) => {
+  startLocalTimer(remainingTime, isPaused);
+});
+
+socket.on("player:own-score-updated", ({ ownScore, showOwnScore }) => {
+  updateOwnScore(ownScore, showOwnScore);
+});
+
+socket.on("quiz:state", ({ status }) => {
+  if (status === "paused") {
+    localTimerPaused = true;
+    renderTimer();
+    disableAnswerControls();
+    hideQuestionContent();
+    pauseNotice.classList.remove("hidden");
+    answerStatus.textContent = hasAnswered ? answerStatus.textContent : "Quiz paused.";
+  }
+
+  if (status === "running" && currentQuestion && !hasAnswered) {
+    localTimerPaused = false;
+    renderTimer();
+    pauseNotice.classList.add("hidden");
+    showQuestionContent();
+    enableAnswerControls();
+    answerStatus.textContent = "";
+  }
+
+  if (status === "running" && currentQuestion && hasAnswered) {
+    localTimerPaused = false;
+    renderTimer();
+    pauseNotice.classList.add("hidden");
+    showQuestionContent();
+    enableAnswerControls();
+  }
+});
+
+socket.on("quiz:time-up", () => {
+  stopLocalTimer();
+  localRemainingTime = 0;
+  localTimerPaused = false;
+  renderTimer();
+  disableAnswerControls();
+  answerStatus.textContent = hasAnswered
+    ? "Answer submitted. Waiting for result..."
+    : "Time is up. Waiting for result...";
 });
 
 function renderQuestion(q) {
@@ -104,6 +200,21 @@ function renderQuestion(q) {
   renderTextQuestion(q, "text");
 }
 
+function renderQuestionFigure(q) {
+  questionFigure.innerHTML = "";
+
+  if (!q.figureUrl) {
+    questionFigure.classList.add("hidden");
+    return;
+  }
+
+  const image = document.createElement("img");
+  image.src = q.figureUrl;
+  image.alt = "Question figure";
+  questionFigure.appendChild(image);
+  questionFigure.classList.remove("hidden");
+}
+
 function renderChoiceQuestion(q) {
   q.choices.forEach((choice, index) => {
     const button = document.createElement("button");
@@ -111,6 +222,7 @@ function renderChoiceQuestion(q) {
     button.textContent = choice;
 
     button.addEventListener("click", () => {
+      markSelectedChoice(button);
       submitAnswer(q.type === "true-false" ? choice === "True" : index);
     });
 
@@ -285,26 +397,32 @@ function renderHotspotQuestion(q) {
 }
 
 function submitAnswer(answer) {
-  if (hasAnswered) return;
   if (typeof answer === "string" && answer.trim() === "") {
     answerStatus.textContent = "Please enter an answer.";
     return;
   }
 
   hasAnswered = true;
+  submissionCount += 1;
+  answerIndicator.classList.remove("hidden");
+  answerIndicator.textContent = submissionCount > 1 ? "Answer resubmitted" : "Answer submitted";
 
   socket.emit("player:submit-answer", {
     answer
   });
 
-  answerStatus.textContent = "Answer submitted. Waiting for result...";
-
-  choices.querySelectorAll("button, input, textarea, select").forEach((element) => {
-    element.disabled = true;
-  });
+  answerStatus.textContent = submissionCount > 1
+    ? "Answer resubmitted. You can still change it before time is up."
+    : "Answer submitted. You can still change it before time is up.";
 }
 
 socket.on("quiz:answer-revealed", (result) => {
+  stopLocalTimer();
+  pauseNotice.classList.add("hidden");
+  showQuestionContent();
+  disableAnswerControls();
+  updateOwnScore(result.ownScore, result.showOwnScore);
+
   const { correctAnswer, explanation: explanationText, players } = result;
   const buttons = document.querySelectorAll(".choice-btn");
 
@@ -327,7 +445,8 @@ socket.on("quiz:answer-revealed", (result) => {
   }
 
   scoreSection.classList.remove("hidden");
-  updateScoreboard(players);
+  updateScoreboard(players, result.scoreboardVisibility);
+  typesetMath(gameSection);
 });
 
 function buildResultText(result, explanationText) {
@@ -335,6 +454,10 @@ function buildResultText(result, explanationText) {
 
   if (result.correctAnswers && result.correctAnswers.length) {
     parts.push(`Correct answer: ${result.correctAnswers.join(", ")}`);
+  }
+
+  if (result.requiredKeywords && result.requiredKeywords.length) {
+    parts.push(`Required keywords: ${result.requiredKeywords.join(", ")}`);
   }
 
   if (result.pairs && result.pairs.length) {
@@ -356,34 +479,161 @@ function buildResultText(result, explanationText) {
   return parts.join(" ");
 }
 
-function cssEscape(value) {
-  return String(value).replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
-}
+socket.on("quiz:finished", ({ players, scoreboardVisibility, ownScore, showOwnScore }) => {
+  stopLocalTimer();
+  gameSection.classList.remove("choice-question-active");
 
-socket.on("quiz:finished", ({ players }) => {
   questionText.textContent = "Quiz Finished";
+  questionNumber.textContent = "";
+  timeRemaining.textContent = "Time: --";
+  questionPoints.textContent = "Points: --";
+  questionFigure.innerHTML = "";
+  questionFigure.classList.add("hidden");
+  pauseNotice.classList.add("hidden");
+  answerIndicator.classList.add("hidden");
+  showQuestionContent();
   choices.innerHTML = "";
   explanation.textContent = "";
 
   scoreSection.classList.remove("hidden");
-  updateScoreboard(players);
+  studentHomeBtn.classList.remove("hidden");
+  updateOwnScore(ownScore, showOwnScore);
+  updateScoreboard(players, scoreboardVisibility);
+  typesetMath(document.body);
+});
+
+socket.on("quiz:restarted", ({ players, scoreboardVisibility, ownScore, showOwnScore }) => {
+  stopLocalTimer();
+
+  hasAnswered = false;
+  submissionCount = 0;
+  currentQuestion = null;
+  gameSection.classList.remove("hidden");
+  gameSection.classList.remove("choice-question-active");
+  scoreSection.classList.add("hidden");
+  studentHomeBtn.classList.add("hidden");
+  questionNumber.textContent = "";
+  timeRemaining.textContent = "Time: --";
+  questionPoints.textContent = "Points: --";
+  questionFigure.innerHTML = "";
+  questionFigure.classList.add("hidden");
+  pauseNotice.classList.add("hidden");
+  answerIndicator.classList.add("hidden");
+  showQuestionContent();
+  questionText.textContent = "Quiz restarted. Waiting for teacher to start...";
+  choices.innerHTML = "";
+  choices.className = "choices";
+  answerStatus.textContent = "";
+  explanation.textContent = "";
+  updateOwnScore(ownScore, showOwnScore);
+  updateScoreboard(players, scoreboardVisibility);
+  typesetMath(gameSection);
 });
 
 socket.on("room:closed", () => {
+  stopLocalTimer();
+
   hasAnswered = false;
+  submissionCount = 0;
+  document.body.classList.remove("student-game-active");
+  studentPageEyebrow.classList.remove("hidden");
+  studentPageTitle.classList.remove("hidden");
   joinSection.classList.remove("hidden");
   gameSection.classList.add("hidden");
+  gameSection.classList.remove("choice-question-active");
   scoreSection.classList.add("hidden");
+  studentHomeBtn.classList.add("hidden");
   joinMessage.textContent = "The teacher closed the game. Wait for a new game, then join again.";
   questionText.textContent = "Waiting for teacher...";
   questionNumber.textContent = "";
+  timeRemaining.textContent = "Time: --";
+  questionPoints.textContent = "Points: --";
+  questionFigure.innerHTML = "";
+  questionFigure.classList.add("hidden");
+  pauseNotice.classList.add("hidden");
+  answerIndicator.classList.add("hidden");
+  showQuestionContent();
   choices.innerHTML = "";
   answerStatus.textContent = "";
   explanation.textContent = "";
+  typesetMath(document.body);
 });
 
-function updateScoreboard(players) {
+function disableAnswerControls() {
+  choices.querySelectorAll("button, input, textarea, select").forEach((element) => {
+    element.disabled = true;
+  });
+}
+
+function enableAnswerControls() {
+  choices.querySelectorAll("button, input, textarea, select").forEach((element) => {
+    element.disabled = false;
+  });
+}
+
+function markSelectedChoice(selectedButton) {
+  choices.querySelectorAll(".choice-btn").forEach((button) => {
+    button.classList.remove("selected-choice");
+  });
+
+  selectedButton.classList.add("selected-choice");
+}
+
+function hideQuestionContent() {
+  questionText.classList.add("hidden");
+  choices.classList.add("hidden");
+}
+
+function showQuestionContent() {
+  questionText.classList.remove("hidden");
+  choices.classList.remove("hidden");
+}
+
+function startLocalTimer(seconds, isPaused) {
+  stopLocalTimer();
+  localRemainingTime = Math.max(0, Number(seconds) || 0);
+  localTimerPaused = Boolean(isPaused);
+  renderTimer();
+
+  localTimerId = setInterval(() => {
+    if (localTimerPaused) return;
+
+    localRemainingTime = Math.max(0, localRemainingTime - 1);
+    renderTimer();
+
+    if (localRemainingTime <= 0) {
+      stopLocalTimer();
+    }
+  }, 1000);
+}
+
+function stopLocalTimer() {
+  if (localTimerId) {
+    clearInterval(localTimerId);
+    localTimerId = null;
+  }
+}
+
+function renderTimer() {
+  timeRemaining.textContent = `${localTimerPaused ? "Paused" : "Time"}: ${formatTime(localRemainingTime)}`;
+}
+
+function updateScoreboard(players, visibility = "all") {
   scoreboard.innerHTML = "";
+
+  if (visibility === "none") {
+    const li = document.createElement("li");
+    li.textContent = "Scores are hidden by the teacher.";
+    scoreboard.appendChild(li);
+    return;
+  }
+
+  if (visibility === "own" && !players.length) {
+    const li = document.createElement("li");
+    li.textContent = "Your score is not available yet.";
+    scoreboard.appendChild(li);
+    return;
+  }
 
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
@@ -392,4 +642,14 @@ function updateScoreboard(players) {
     li.textContent = `${player.name} - ${player.score} points`;
     scoreboard.appendChild(li);
   });
+}
+
+function updateOwnScore(score, showOwnScore) {
+  if (!showOwnScore) {
+    ownScoreDisplay.classList.add("hidden");
+    return;
+  }
+
+  ownScoreDisplay.textContent = `My score: ${Number(score) || 0}`;
+  ownScoreDisplay.classList.remove("hidden");
 }

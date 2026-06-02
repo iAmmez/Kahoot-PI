@@ -3,24 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student - Kahoot Pi</title>
+  <title>Student - Kahoot Pi Physics Lab</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"], ["$", "$"]],
+        displayMath: [["\\[", "\\]"], ["$$", "$$"]]
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
+  <script>
+    if (sessionStorage.getItem("studentEntryAllowed") !== "true") {
+      window.location.replace("index.html");
+    } else {
+      sessionStorage.removeItem("studentEntryAllowed");
+    }
+  </script>
+
   <main class="container">
-    <h1>Join Quiz</h1>
+    <p id="studentPageEyebrow" class="eyebrow">⚡ Student Lab Station</p>
+    <h1 id="studentPageTitle">Join Physics Quiz</h1>
 
-    <section id="joinSection" class="card">
-      <label for="nameInput">Your Name</label>
-      <input id="nameInput" type="text" placeholder="Enter your name" />
+    <section id="joinSection" class="card join-card">
+      <label for="nameInput">👩‍🔬 Your Name</label>
+      <input id="nameInput" type="text" placeholder="Enter your lab name" />
 
-      <button id="joinBtn" class="button primary">Join</button>
+      <button id="joinBtn" class="button primary">🚀 Join</button>
       <p id="joinMessage"></p>
     </section>
 
     <section id="gameSection" class="card hidden">
       <h2 id="questionNumber"></h2>
+      <p id="timeRemaining" class="timer-display">Time: --</p>
+      <p id="questionPoints" class="points-display">Points: --</p>
+      <p id="ownScoreDisplay" class="own-score-display hidden">My score: 0</p>
+      <p id="pauseNotice" class="state-notice hidden">Quiz paused. Wait for your teacher to continue.</p>
+      <p id="answerIndicator" class="answer-indicator hidden">Answer submitted</p>
       <p id="questionText" class="question-text">Waiting for teacher...</p>
+      <div id="questionFigure" class="question-figure hidden"></div>
 
       <div id="choices" class="choices"></div>
 
@@ -29,12 +53,14 @@
     </section>
 
     <section id="scoreSection" class="card hidden">
-      <h2>Scoreboard</h2>
+      <h2>🏆 Scoreboard</h2>
       <ol id="scoreboard"></ol>
+      <button id="studentHomeBtn" class="button hidden" type="button">🏠 Home</button>
     </section>
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="shared.js"></script>
   <script src="player.js"></script>
 </body>
 </html>

@@ -3,66 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teacher - Kahoot Pi</title>
+  <title>Teacher - Kahoot Pi Physics Lab</title>
   <link rel="stylesheet" href="style.css" />
-</head>
-<body>
   <script>
-    if (sessionStorage.getItem("teacherAuthenticated") !== "true") {
-      const password = window.prompt("Teacher password");
-
-      if (password === "teacher") {
-        sessionStorage.setItem("teacherAuthenticated", "true");
-      } else {
-        window.location.href = "index.html";
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"], ["$", "$"]],
+        displayMath: [["\\[", "\\]"], ["$$", "$$"]]
       }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="teacher-page">
+  <script>
+    if (sessionStorage.getItem("teacherEntryAllowed") !== "true") {
+      window.location.replace("index.html");
+    } else {
+      sessionStorage.removeItem("teacherEntryAllowed");
     }
   </script>
 
   <main class="container">
-    <h1>Teacher Control</h1>
+    <p class="eyebrow">🧪 Instructor Console</p>
+    <h1>Physics Quiz Control</h1>
+
+    <section class="security-settings">
+      <button id="securitySettingsBtn" class="teacher-link" type="button">🔐 Security settings</button>
+      <form id="changePasswordForm" class="card password-grid hidden">
+        <h2>Teacher Password</h2>
+        <label for="currentPasswordInput">Current Password</label>
+        <input id="currentPasswordInput" type="password" autocomplete="current-password" />
+
+        <label for="newPasswordInput">New Password</label>
+        <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="4" />
+
+        <label for="confirmPasswordInput">Confirm New Password</label>
+        <input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="4" />
+
+        <button class="button secondary" type="submit">Update Password</button>
+        <p id="changePasswordMessage" class="message"></p>
+      </form>
+    </section>
 
     <section class="card">
-      <label for="quizSetSelect">Question Set</label>
+      <label for="quizSetSelect">📚 Question Set</label>
       <select id="quizSetSelect">
         <option value="">Loading question sets...</option>
       </select>
 
-      <button id="createRoomBtn" class="button primary">Create Room</button>
+      <button id="createRoomBtn" class="button primary">⚛️ Create Room</button>
+      <button id="questionBuilderBtn" class="button secondary" type="button">🧩 Question Builder</button>
       <p id="createRoomMessage" class="message"></p>
 
       <div id="roomInfo" class="hidden">
-        <h2>Game Created</h2>
+        <h2>🧲 Room Created</h2>
         <p id="quizInfo"></p>
+      </div>
+
+      <div id="scoreboardVisibilityControl" class="scoreboard-visibility-control hidden">
+        <h3>Student display</h3>
+        <div class="compact-settings-grid">
+          <label for="scoreboardVisibilitySelect">🏆 Scores</label>
+          <select id="scoreboardVisibilitySelect">
+            <option value="all">All students</option>
+            <option value="own">Own score only</option>
+            <option value="none">Hidden</option>
+          </select>
+          <label for="ownScoreVisibilitySelect">📈 Current score</label>
+          <select id="ownScoreVisibilitySelect">
+            <option value="show">Show</option>
+            <option value="hide">Hide</option>
+          </select>
+        </div>
+        <p id="scoreboardVisibilityMessage" class="muted"></p>
       </div>
     </section>
 
     <section class="card">
-      <h2>Players</h2>
-      <ul id="playerList"></ul>
-    </section>
-
-    <section class="card">
-      <h2>Question</h2>
+      <h2>🔬 Question</h2>
+      <div class="carousel-controls">
+        <button id="prevQuestionPreviewBtn" class="button" type="button" disabled>← Previous</button>
+        <p id="questionPreviewMeta" class="muted">No questions loaded.</p>
+        <button id="nextQuestionPreviewBtn" class="button" type="button" disabled>Next →</button>
+      </div>
       <div id="questionArea">
         <p>No question started yet.</p>
       </div>
 
       <div class="control-buttons">
-        <button id="nextQuestionBtn" class="button primary" disabled>Start Next Question</button>
-        <button id="revealAnswerBtn" class="button warning" disabled>Reveal Answer</button>
+        <button id="startQuizBtn" class="button primary" disabled>▶️ Start Quiz</button>
+        <button id="nextQuestionBtn" class="button primary" disabled>➡️ Next Question</button>
+        <button id="revealAnswerBtn" class="button warning" disabled>💡 Reveal Answer</button>
       </div>
 
+      <p id="teacherTimer" class="timer-display">Time: --</p>
       <p id="answerCount"></p>
     </section>
 
-    <section class="card">
-      <h2>Scoreboard</h2>
-      <ol id="scoreboard"></ol>
+    <section id="quizLogSection" class="card hidden">
+      <div class="section-heading-row">
+        <h2>🧾 Quiz Log</h2>
+        <button id="exportLogBtn" class="button secondary" type="button">⬇️ Export CSV</button>
+      </div>
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Question</th>
+              <th>Answer</th>
+              <th>Submitted</th>
+              <th>Correct</th>
+              <th>Points</th>
+              <th>Total Score</th>
+            </tr>
+          </thead>
+          <tbody id="quizLogTable"></tbody>
+        </table>
+      </div>
     </section>
+
   </main>
 
+  <aside id="teacherBottomBar" class="teacher-bottom-bar">
+    <button id="bottomBarToggleBtn" class="bottom-bar-toggle" type="button">Hide Panel</button>
+    <div id="bottomBarContent" class="bottom-bar-content">
+      <section class="bottom-panel">
+        <h2>🎛️ Control Panel</h2>
+        <div class="control-buttons">
+          <button id="pauseQuizBtn" class="button secondary" disabled>⏸️ Pause Quiz</button>
+          <button id="restartQuizBtn" class="button warning" disabled>🔄 Restart Quiz</button>
+          <button id="endQuizBtn" class="button danger" disabled>🛑 End Quiz</button>
+          <button id="teacherHomeBtn" class="button hidden" type="button">🏠 Home</button>
+        </div>
+      </section>
+
+      <section class="bottom-panel">
+        <h2>📡 Student Dashboard</h2>
+        <div class="dashboard-table-wrap">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Connection</th>
+                <th>Answer</th>
+                <th>Total Score</th>
+              </tr>
+            </thead>
+            <tbody id="studentDashboard"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </aside>
+
   <script src="/socket.io/socket.io.js"></script>
+  <script src="shared.js"></script>
   <script src="teacher.js"></script>
 </body>
 </html>
