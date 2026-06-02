@@ -275,6 +275,7 @@ function renderMatchingQuestion(q) {
 
     const select = document.createElement("select");
     select.dataset.promptIndex = index;
+    select.dataset.promptText = prompt;
     select.innerHTML = `<option value="">Choose match</option>`;
 
     shuffledOptions.forEach((option) => {
@@ -296,6 +297,7 @@ function renderMatchingQuestion(q) {
     const answer = {};
     document.querySelectorAll("[data-prompt-index]").forEach((select) => {
       answer[select.dataset.promptIndex] = select.value;
+      answer[select.dataset.promptText] = select.value;
     });
     submitAnswer(answer);
   });

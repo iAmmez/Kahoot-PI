@@ -34,12 +34,12 @@ const moveQuestionDownBtn = document.getElementById("moveQuestionDownBtn");
 function defaultQuestion() {
   return {
     type: "multiple-choice",
-    question: "What is the value of \\( F \\) if \\( m = 2\\,kg \\) and \\( a = 3\\,m/s^2 \\)?",
-    choices: ["\\( 3\\,N \\)", "\\( 5\\,N \\)", "\\( 6\\,N \\)", "\\( 9\\,N \\)"],
+    question: "",
+    choices: ["", "", "", ""],
     correctAnswer: 2,
     points: 1,
     timeLimit: 30,
-    explanation: "\\( F = ma = 2 \\times 3 = 6\\,N \\)"
+    explanation: ""
   };
 }
 

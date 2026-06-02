@@ -805,14 +805,20 @@ function isAnswerCorrect(question, answer) {
     const pairs = question.pairs || [];
     if (!answer || typeof answer !== "object") return false;
 
-    return pairs.every((pair, index) => normalizeText(answer[index]) === normalizeText(pair.match));
+    return pairs.every((pair, index) => {
+      const selectedMatch = answer[index] ?? answer[String(index)] ?? answer[pair.prompt];
+      return normalizeText(selectedMatch) === normalizeText(pair.match);
+    });
   }
 
   if (type === "drag-and-drop") {
     const placements = question.correctPlacements || {};
     if (!answer || typeof answer !== "object") return false;
 
-    return Object.keys(placements).every((item) => normalizeText(answer[item]) === normalizeText(placements[item]));
+    const submittedPlacements = normalizeAnswerMap(answer);
+    return Object.entries(placements).every(([item, target]) => (
+      submittedPlacements[normalizeText(item)] === normalizeText(target)
+    ));
   }
 
   if (type === "hotspot") {
@@ -839,6 +845,16 @@ function isAnswerCorrect(question, answer) {
   }
 
   return null;
+}
+
+function normalizeAnswerMap(answer) {
+  const normalized = {};
+
+  Object.entries(answer || {}).forEach(([key, value]) => {
+    normalized[normalizeText(key)] = normalizeText(value);
+  });
+
+  return normalized;
 }
 
 function getRevealDetails(question) {

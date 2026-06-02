@@ -30,6 +30,8 @@ const endQuizBtn = document.getElementById("endQuizBtn");
 const teacherHomeBtn = document.getElementById("teacherHomeBtn");
 const teacherTimer = document.getElementById("teacherTimer");
 const answerCount = document.getElementById("answerCount");
+const teacherScoreboardSection = document.getElementById("teacherScoreboardSection");
+const teacherScoreboard = document.getElementById("teacherScoreboard");
 const quizLogSection = document.getElementById("quizLogSection");
 const exportLogBtn = document.getElementById("exportLogBtn");
 const quizLogTable = document.getElementById("quizLogTable");
@@ -327,6 +329,8 @@ socket.on("quiz:finished", ({ players, answerLog }) => {
   teacherTimer.textContent = "Time: --";
 
   updateStudentDashboard(players);
+  renderTeacherScoreboard(players);
+  teacherScoreboardSection.classList.remove("hidden");
   finalAnswerLog = answerLog || [];
   renderAnswerLog(finalAnswerLog);
   quizLogSection.classList.remove("hidden");
@@ -348,6 +352,8 @@ socket.on("quiz:restarted", ({ players }) => {
   restartQuizBtn.disabled = false;
   endQuizBtn.disabled = false;
   teacherHomeBtn.classList.add("hidden");
+  teacherScoreboardSection.classList.add("hidden");
+  renderTeacherScoreboard([]);
   finalAnswerLog = [];
   renderAnswerLog([]);
   quizLogSection.classList.add("hidden");
@@ -405,6 +411,29 @@ function updateStudentDashboard(players) {
 
     studentDashboard.appendChild(tr);
   });
+}
+
+function renderTeacherScoreboard(players = []) {
+  teacherScoreboard.innerHTML = "";
+
+  if (!players.length) {
+    const li = document.createElement("li");
+    li.textContent = "No scores available.";
+    teacherScoreboard.appendChild(li);
+    return;
+  }
+
+  [...players]
+    .sort((a, b) => Number(b.score) - Number(a.score))
+    .forEach((player, index) => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span class="score-rank">${index + 1}</span>
+        <span class="score-name">${escapeHtml(player.name)}</span>
+        <strong>${Number(player.score) || 0}</strong>
+      `;
+      teacherScoreboard.appendChild(li);
+    });
 }
 
 function renderAnswerLog(rows) {

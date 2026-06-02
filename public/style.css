@@ -862,6 +862,82 @@ mjx-container {
   text-transform: uppercase;
 }
 
+#quizLogSection {
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+}
+
+#quizLogSection .section-heading-row {
+  margin-bottom: 8px;
+}
+
+#quizLogSection .dashboard-table-wrap {
+  max-height: calc(100vh - 170px);
+  overflow: auto;
+}
+
+#quizLogSection .dashboard-table {
+  font-size: 13px;
+}
+
+#quizLogSection .dashboard-table th {
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#quizLogSection .dashboard-table th,
+#quizLogSection .dashboard-table td {
+  padding: 8px 10px;
+  vertical-align: top;
+}
+
+#quizLogSection .dashboard-table th:nth-child(3),
+#quizLogSection .dashboard-table td:nth-child(3) {
+  max-width: 260px;
+}
+
+#quizLogSection .dashboard-table td {
+  overflow-wrap: anywhere;
+}
+
+.teacher-scoreboard {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.teacher-scoreboard li {
+  align-items: center;
+  background: rgba(235, 255, 253, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  padding: 10px 12px;
+}
+
+.score-rank {
+  align-items: center;
+  background: var(--lab-teal);
+  border-radius: 999px;
+  color: var(--ink);
+  display: inline-flex;
+  font-weight: 900;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.score-name {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
 .status-pill {
   border-radius: 999px;
   display: inline-block;

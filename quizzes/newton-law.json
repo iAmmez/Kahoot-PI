@@ -17,9 +17,10 @@
     },
     {
       "type": "true-false",
-      "question": "True",
+      "question": "\\(F=ma\\) คือ กฎของนิวตัน",
       "timeLimit": 30,
       "points": 1,
+      "figureUrl": "/figures/cat.jpg",
       "explanation": "True",
       "choices": [
         "True",
@@ -44,19 +45,6 @@
       "placeholder": "Type your answer"
     },
     {
-      "type": "true-false",
-      "question": "\\(F=ma\\) คือ กฎของนิวตัน",
-      "timeLimit": 30,
-      "points": 1,
-      "figureUrl": "/figures/cat.jpg",
-      "explanation": "True",
-      "choices": [
-        "True",
-        "False"
-      ],
-      "correctAnswer": true
-    },
-    {
       "type": "short-answer",
       "question": "Give one type of forces",
       "timeLimit": 30,
@@ -76,22 +64,27 @@
       "points": 1,
       "pairs": [
         {
-          "prompt": "a",
-          "match": "A"
+          "prompt": "Force",
+          "match": "Acceleration"
         },
         {
-          "prompt": "b",
-          "match": "B"
+          "prompt": "Momentum",
+          "match": "Velocity"
         },
         {
-          "prompt": "aa",
-          "match": "A"
+          "prompt": "Impulse",
+          "match": "Time"
+        },
+        {
+          "prompt": "Work",
+          "match": "Displacement"
         }
       ],
       "options": [
-        "A",
-        "B",
-        "A"
+        "Acceleration",
+        "Velocity",
+        "Time",
+        "Displacement"
       ]
     },
     {
